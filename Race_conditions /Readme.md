@@ -1,0 +1,92 @@
+# Limit overrun race conditions
+
+Limit overruns are a subtype of so-called "time-of-check to time-of-use" (TOCTOU) flaws
+
+### Example 
+
+Applying discount
+
+Checks:
+
+1. code not used
+2. apply discount to order total
+3. update on database code used
+
+If send request to apply discount at same (almost) time, then could apply the discount more than once.
+
+Detecting and exploiting limit overrun race conditions with Burp Repeater
+
+
+
+Burp automatically adjusts the technique based on HTTP version:
+
+For `HTTP/1`, it uses the classic last-byte synchronization technique.
+
+For `HTTP/2`, it uses the single-packet attack technique, first demonstrated by PortSwigger Research at Black Hat USA 2023.
+
+The single-packet attack enables you to completely neutralize interference from network jitter by using a single TCP packet to complete 20-30 requests simultaneously.
+
+### Example
+
+#### Solving with burp community edition, send group:
+
+On apply coupon. 
+
+Group tabs of the same request, for example 20 times. Send request with option `Send group (parallel)`
+
+Will see that the request applied the coupon more than 1 time (even it had this restriction)
+
+
+#### Solving with burp pro, custom actions on repeater:
+
+In Repeater, open the Custom actions side panel.
+
+Click New > From template, then select Trigger race condition.
+
+Save the template to the Custom actions side panel without making any modifications.
+
+Click  beside the Trigger race condition custom action. The request is sent 20 times in parallel.
+
+## Hidden multi-step sequences
+
+One request can initiate multi-step sequence, called sub-states
+
+### Example
+
+Flawed MFA, lets perform first part of login using known creds, then go directly to app via forced browsing bypassing MFA
+
+	session['userid'] = user.userid
+    if user.mfa_enabled:
+    session['enforce_mfa'] = True
+    # generate and send MFA code to user
+    # redirect browser to MFA code entry form
+
+Sub-state where user temporarily has a valid logged-in session, but MFA not enforced. Attacker could exploit sending login with request to autenticated endpoint.
+
+## Methodology
+
+predict -> probe -> prove
+
+### Predict
+
+Testing all endpoints is not practical, 2 questions:
+
+* Is critical endpoint?
+* Is there potential collision?
+
+### Example 
+
+Password reset. If use a session of another userId whose user pass is reset?
+
+### Probe for clues
+
+Check endpoints sending group in sequence on repeater.
+
+Next send same group of request using single-packet attack (or last-byte sync if HTTP/2 not supported) to minimize jitter. Send group in parallel or turbo intruder.
+
+* Option trigger race conditions custom action on burp
+
+### Prove the concept:
+
+Understand and replicate
+
