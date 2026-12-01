@@ -123,3 +123,9 @@ send all requests in gate '1' in parallel
     
 race-single-packet-attack.py template provided in Turbo Intruder's default examples directory.
 
+## Session-based locking mechanisms
+
+PHP's native session handler module only processes one request per session at a time.
+
+If you notice that all of your requests are being processed sequentially, try sending each of them using a different session token.
+
