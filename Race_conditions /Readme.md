@@ -90,3 +90,36 @@ Next send same group of request using single-packet attack (or last-byte sync if
 
 Understand and replicate
 
+## Race conditions with Turbo Intruder
+
+To detect and exploit
+
+Requires python knowledge but good for complex task such as multiples entries, staggered request timing or large number of requests.
+
+### Usage
+
+1. Check `HTTP/2` compatibility.
+2. Set the `engine=Engine.BURP2` and `concurrentConnections=1` configuration options for the request engine.
+3. When queueing your requests, group them by assigning them to a named gate using the gate argument for the `engine.queue()` method.
+4. To send all of the requests in a given group, open the respective gate with the `engine.openGate()` method.
+
+```
+def queueRequests(target, wordlists):
+engine = RequestEngine(endpoint=target.endpoint,
+                        concurrentConnections=1,
+                        engine=Engine.BURP2
+                        )
+```
+							
+queue 20 requests in gate '1'
+  ```
+for i in range(20):
+	engine.queue(target.req, gate='1')
+```
+    
+send all requests in gate '1' in parallel
+`engine.openGate('1')`
+    
+    
+race-single-packet-attack.py template provided in Turbo Intruder's default examples directory.
+
