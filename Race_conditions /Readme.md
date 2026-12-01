@@ -16,7 +16,7 @@ If send request to apply discount at same (almost) time, then could apply the di
 
 Detecting and exploiting limit overrun race conditions with Burp Repeater
 
-
+![](/assets/img/Race_Conditions_1.png)
 
 Burp automatically adjusts the technique based on HTTP version:
 
